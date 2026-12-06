@@ -95,8 +95,12 @@ def main():
         settings = f"spotify_client={args.client_id}\nspotify_token={token}\n".encode()
         req = urllib.request.Request(f"http://{args.device}/api/settings", data=settings,
                                      headers={"X-Strook": "1", "Content-Type": "text/plain"})
-        with urllib.request.urlopen(req, timeout=15) as r:
-            print(f"Stored on {args.device}: {r.read().decode().strip()}")
+        try:
+            with urllib.request.urlopen(req, timeout=15) as r:
+                print(f"Stored on {args.device}: {r.read().decode().strip()}")
+        except OSError as e:  # unknown name, device off, refused: the login itself worked, so keep the token
+            print(f"Could not reach {args.device} ({e}).\n"
+                  "Paste this refresh token on the device's settings page instead:\n" + token)
     else:
         print("Refresh token (paste it on the device's settings page):\n" + token)
 
